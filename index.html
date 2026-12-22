@@ -43,7 +43,7 @@ nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:12px 0 12p
 nav a{flex:none;color:var(--mut);text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:700;font-size:13px;min-height:40px;display:flex;align-items:center}
 nav a.on{background:var(--teal);color:var(--on)}
 @media(max-width:699px){
- nav{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:15;background:var(--blush);border-radius:99px;padding:5px;justify-content:space-between;box-shadow:0 4px 18px rgba(60,40,120,.18)}
+ nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;background:var(--blush);border-radius:99px;padding:5px;justify-content:space-between;box-shadow:0 4px 18px rgba(60,40,120,.18)}
  nav a{flex:1;justify-content:center;padding:6px 4px;font-size:11.5px;min-height:40px}
  nav a.on{background:var(--card);color:var(--teal)}
  header{padding-bottom:14px}
@@ -77,7 +77,7 @@ nav a.on{background:var(--teal);color:var(--on)}
 
 <style>
 main{padding:18px 0 90px}
-@media(max-width:699px){main{padding-bottom:160px}}
+@media(max-width:699px){main{padding-bottom:100px}}
 .view{display:none}.view.on{display:block}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px;flex-wrap:wrap}
 h2{font-size:18px;font-weight:800}
@@ -129,6 +129,27 @@ li.empty{background:none;padding:12px 0}
 .cp1{display:block;width:100%;text-align:start;font-size:11px;line-height:1.25;border-radius:8px;padding:3px 5px;margin-bottom:3px;font-weight:600;overflow-wrap:break-word;hyphens:auto}
 .cp1.done{text-decoration:line-through;opacity:.55}
 .c-sched,.c-event{background:var(--lavB);color:var(--lavI)}.c-prep{background:var(--pchB);color:var(--pchI)}.c-duty{background:var(--pnkB);color:var(--pnkI)}.c-task{background:var(--butB);color:var(--butI)}.c-hol{background:var(--mntB);color:var(--mntI)}
+.wcl{max-height:132px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+@media(max-width:699px){
+ body{font-size:13px}
+ .wrow{grid-auto-columns:calc((100% - 12px)/3.25)}
+ .wc{min-height:84px;padding:5px 5px 6px;border-radius:14px}
+ .wcl{max-height:96px}
+ .wc .wd{font-size:10px}.wc .dn{font-size:12px;margin-bottom:4px}
+ .cp1{font-size:10.5px;line-height:1.2;padding:2px 5px;border-radius:6px}
+ .wc .free{font-size:10px;margin-top:8px}
+ .wkh h2{font-size:14px}.wkh .nb{width:32px;height:32px;font-size:16px}
+ .btn{font-size:12px;padding:6px 13px;min-height:34px}
+ .tcard{padding:10px 12px;border-radius:18px}
+ .tl{font-size:12px}
+ .r{padding:5px 0;gap:8px}
+ .r .rt{font-size:12.5px}.r .rs{font-size:10.5px}
+ .r .chk{width:18px;height:18px}
+ .dp{font-size:10px;padding:1px 7px}
+ .tags .cp1{font-size:10.5px}
+ header h1{font-size:16px}header .sub{font-size:11px}
+ nav a{font-size:11px}
+}
 @media(min-width:700px){.wrow{grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;margin-right:0;padding-right:2px}}
 .tg{display:grid;gap:10px;margin-top:8px}
 @media(min-width:700px){.tg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
@@ -426,7 +447,7 @@ function renderToday(){
  $('w-title').textContent=wOff===0?'This week':wOff===1?'Next week':wOff===-1?'Last week':start.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' – '+end.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
  let h='';
  for(let k=0;k<7;k++){const d=addDays(start,k),s=ymd(d),its=by[s]||[],hol=HOL[s];
-  h+=`<div class="wc${s===T?' td':''}"><div class="wd">${d.toLocaleDateString('en-PH',{weekday:'short'})}</div><div class="dn"><span>${d.getDate()}</span></div>${its.map(chip).join('')}${hol?`<span class="cp1 c-hol">${esc(hol)}</span>`:''}${!its.length&&!hol?`<div class="free">${d.getDay()===0?'rest day':'free'}</div>`:''}</div>`}
+  h+=`<div class="wc${s===T?' td':''}"><div class="wd">${d.toLocaleDateString('en-PH',{weekday:'short'})}</div><div class="dn"><span>${d.getDate()}</span></div><div class="wcl">${its.map(chip).join('')}${hol?`<span class="cp1 c-hol">${esc(hol)}</span>`:''}${!its.length&&!hol?`<div class="free">${d.getDay()===0?'rest day':'free'}</div>`:''}</div></div>`}
  const row=$('w-row'),keep=row.scrollLeft;row.innerHTML=h;
  if(lastW!==wOff){lastW=wOff;const tdEl=row.querySelector('.td');row.scrollLeft=tdEl?tdEl.offsetLeft-row.offsetLeft-2:0}else row.scrollLeft=keep;
  const od=overdue();
