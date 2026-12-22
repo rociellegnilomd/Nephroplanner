@@ -182,6 +182,17 @@ li.empty{background:none;padding:12px 0}
 .gadd{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:99px;padding:5px 11px;background:var(--skyB);color:var(--skyI);cursor:pointer}
 .glist{display:grid;grid-template-columns:1fr;column-gap:22px}
 @media(min-width:700px){.glist{grid-template-columns:1fr 1fr}}
+.promo{background:var(--card);border-radius:20px;padding:4px 14px 8px}
+.promo summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);padding:10px 0;list-style:none}
+.promo summary::-webkit-details-marker{display:none}
+.plist{list-style:none;margin:0;padding:0}
+.pr2{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed light-dark(rgba(59,45,99,.12),rgba(255,255,255,.1))}
+.pn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--lavB);color:var(--lavI)}
+.pb{flex:1;min-width:0}.pt2{font-weight:700;font-size:15px}.pm{font-size:13px;color:var(--mut);margin-top:2px}
+.pb ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--mut)}.pb li{margin:2px 0}.pb ul b{color:var(--ink)}
+.pqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pq{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--mntB);color:var(--mntI)}
+.flink{flex:none;align-self:center;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;background:var(--skyB);color:var(--skyI);text-decoration:none;white-space:nowrap}
+@media(max-width:600px){.pr2{flex-wrap:wrap}.pb{flex-basis:calc(100% - 36px)}.flink{margin-left:36px;align-self:flex-start}}
 .cnt{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card);color:var(--mut)}
 .r{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px dashed light-dark(rgba(59,45,99,.12),rgba(255,255,255,.1))}
 .r:first-of-type{border-top:0}
@@ -333,6 +344,8 @@ li.empty{background:none;padding:12px 0}
   <ul class="list" id="d-week"></ul>
   <h3>Monthly duties</h3>
   <ul class="list" id="d-list"></ul>
+  <h3>Promotion requirements (fellows)</h3>
+  <details class="promo" open><summary>10 requirements · tap to hide</summary><ol class="plist"><li class="pr2"><span class="pn">1</span><div class="pb"><div class="pt2">Self-evaluation</div><div class=pm>2 per year</div></div><a class="flink" href="https://forms.gle/uAPzASZZ8w7hZMRv7" target="_blank" rel="noopener">Open form ↗</a></li><li class="pr2"><span class="pn">2</span><div class="pb"><div class="pt2">Multi-source feedback</div><div class=pm>At least 2 consultants per month</div></div><a class="flink" href="https://forms.gle/EZ3wrUEHiko8wVeK6" target="_blank" rel="noopener">Open form ↗</a></li><li class="pr2"><span class="pn">3</span><div class="pb"><div class="pt2">Case-based discussion</div><div class=pm>1 formative and 1 summative per year level</div></div><a class="flink" href="https://forms.gle/BdSn4aJvdt5obj93A" target="_blank" rel="noopener">Open form ↗</a></li><li class="pr2"><span class="pn">4</span><div class="pb"><div class="pt2">Direct Observation of Procedural Skills</div><div class=pqs><div class="pq">Urinoscopy <b>10</b></div><div class="pq">Biopsy <b>5</b></div><div class="pq">PD <b>10</b></div><div class="pq">HD <b>10</b></div></div></div></li><li class="pr2"><span class="pn">5</span><div class="pb"><div class="pt2">Reflection paper</div><div class=pm>2 per year level</div></div></li><li class="pr2"><span class="pn">6</span><div class="pb"><div class="pt2">Fellow-consultant interaction</div><div class=pm>20 per year</div><ul><li>Documentation of the interaction signed by the consultant</li></ul></div><a class="flink" href="https://forms.gle/Zjfd3nhpkp42W4ns8" target="_blank" rel="noopener">Open form ↗</a></li><li class="pr2"><span class="pn">7</span><div class="pb"><div class="pt2">Conference</div><div class=pm>2 evaluations per conference</div></div></li><li class="pr2"><span class="pn">8</span><div class="pb"><div class="pt2">Pass all written examinations</div><ul><li><b>1st years:</b> average of 65% on all 4 long exams, no grade below 55%</li><li><b>2nd years:</b> average of 70% on all 4 long exams, no grade below 60%</li><li>If not met, may take remediation up to 2 times</li><li>A passed remediation exam counts as the minimum passing score</li><li>Still not passed after remediation: extended 1 month without pay</li></ul></div></li><li class="pr2"><span class="pn">9</span><div class="pb"><div class="pt2">Pass all oral examinations</div><ul><li>Must pass every station</li><li>A failed station means remediation specific to that station</li></ul></div></li><li class="pr2"><span class="pn">10</span><div class="pb"><div class="pt2">Research</div><div class=pm>At least 1 analytical or descriptive research</div></div></li></ol></details>
  </section>
 
 <style>
