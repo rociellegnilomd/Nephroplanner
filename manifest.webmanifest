@@ -1,0 +1,16 @@
+{
+  "name": "Nephro Planner",
+  "short_name": "Nephro",
+  "description": "Nephrology department schedule, event prep and monthly duties",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbfe",
+  "theme_color": "#f4eeff",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
