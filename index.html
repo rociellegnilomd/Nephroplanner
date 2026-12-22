@@ -178,6 +178,10 @@ li.empty{background:none;padding:12px 0}
 .tcard.m{background:var(--cardM)}.tcard.p{background:var(--cardP)}.tcard.s{background:var(--cardS)}.tcard.od{background:var(--cardR)}
 .tl{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:4px}
 .tcard.m .tl{color:var(--mntI)}.tcard.p .tl{color:var(--pchI)}.tcard.s .tl{color:var(--skyI)}.tcard.od .tl{color:var(--pnkI)}
+.gr{display:flex;align-items:center;gap:6px}
+.gadd{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:99px;padding:5px 11px;background:var(--skyB);color:var(--skyI);cursor:pointer}
+.glist{display:grid;grid-template-columns:1fr;column-gap:22px}
+@media(min-width:700px){.glist{grid-template-columns:1fr 1fr}}
 .cnt{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card);color:var(--mut)}
 .r{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px dashed light-dark(rgba(59,45,99,.12),rgba(255,255,255,.1))}
 .r:first-of-type{border-top:0}
@@ -582,9 +586,8 @@ function renderToday(){
  $('t-over').innerHTML=od.length?`<div class="tcard od" style="margin-top:8px"><div class="tl"><span>Overdue</span><span class="cnt">${od.length}</span></div>${od.map(i=>trow({...i,sub:i.kind==='prep'?i.sub:i.sub},fmt(i.date))).join('')}</div>`:'';
  const wk=items.filter(doable),wd=wk.filter(i=>i.done).length;
  $('t-week').innerHTML=`<div class="tl"><span>${wOff===0?"This week's to-do":"To-do this week"}</span><span class="cnt">${wd} / ${wk.length}</span></div>`+(wk.length?wk.map(i=>trow({...i,sub:i.kind==='prep'?i.sub.replace(/^For (.*) \(.*\)$/,'$1 prep'):i.sub},parse(i.date).toLocaleDateString('en-PH',{weekday:'short'}))).join(''):'<div class="rs" style="padding:6px 0">Nothing due this week ✦</div>');
- const nod=S.tasks.filter(x=>!x.due&&!x.done);
- $('t-nod').style.display=nod.length?'':'none';
- $('t-nod').innerHTML=`<div class="tl"><span>No date yet</span><span class="cnt">${nod.length}</span></div><div class="tags">${nod.map((x,n)=>`<button class="cp1 ${['c-task','c-sched','c-duty','c-hol','c-prep'][n%5]}" data-k="${esc(x.id)}">${esc(x.title)}${x.who?' · '+esc(x.who):''}</button>`).join('')}</div>`;
+ const gen=S.tasks.filter(x=>!x.due&&(!x.done||x.doneAt===T)),gOpen=gen.filter(x=>!x.done).length;
+ $('t-nod').innerHTML=`<div class="tl"><span>General to-do</span><span class="gr"><span class="cnt">${gOpen} open</span><button class="gadd" data-gadd aria-label="Add a to-do with no date">+ Add</button></span></div>`+(gen.length?`<div class="glist">${gen.sort((a,b)=>!!a.done-!!b.done).map(x=>trow({kind:'task',title:x.title,sub:x.who||'',done:!!x.done,key:'task|'+x.id},'')).join('')}</div>`:'<div class="rs" style="padding:6px 0">All clear ✦ Things with no date go here.</div>');
  const evs=S.events.filter(e=>e.date&&(!e.repeat||e.repeat==='none')&&(e.end||e.date)>=T).sort((a,b)=>a.date.localeCompare(b.date)),e=evs[0];
  if(!e){$('t-prep').innerHTML='<div class="tl"><span>Prep checklist</span></div><div class="rs">No upcoming events. Add one and its prep shows here.</div>';return}
  const d=parse(e.date),p=(e.prep||[]).map(x=>({date:ymd(addDays(d,-(+x.offset||0))),kind:'prep',title:x.title,done:!!x.done,key:'prep|'+e.id+'|'+x.id})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -747,6 +750,7 @@ $('f-duty').onsubmit=ev=>{ev.preventDefault();
 $('du-del').onclick=()=>{const u=editU;close();confirmDel('Delete "'+u.title+'"?',()=>del('duties',u.id))};
 
 let editT=null;
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-gadd]')){openTask();setTimeout(()=>{const d=document.getElementById('tk-due');if(d)d.value=''},0)}});
 function openTask(t){editT=t||null;$('tk-h').textContent=t?'Edit to-do':'New to-do';$('tk-del').hidden=!t;
  $('tk-title').value=t?.title||'';$('tk-due').value=t?.due||'';$('tk-who').value=t?.who||'';$('tk-notes').value=t?.notes||'';open('m-task')}
 $('f-task').onsubmit=ev=>{ev.preventDefault();
