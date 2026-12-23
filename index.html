@@ -48,6 +48,7 @@ body.no-anim .mas,body.no-anim .mas .eye{animation:none}
 header h1{font-size:clamp(20px,5vw,28px);font-weight:800;letter-spacing:-.01em}
 header .sub{color:var(--mut);margin:2px 0 0;font-size:13px}
 #thm{flex:none;height:40px;padding:0 14px;border-radius:99px;background:var(--chip);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.pill[role=button]{cursor:pointer}
 .pill{flex:none;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:var(--mntB);color:var(--mntI)}
 .pill.bad{background:var(--pnkB);color:var(--pnkI)}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:12px 0 12px}
@@ -78,12 +79,12 @@ nav a.on{background:var(--teal);color:var(--on)}
    <div class="who"><h1 id="hname">Hi Rochimochi ✦</h1><p class="sub">Nephro planner</p></div>
    <div class="hrt">
     <div class="btns">
-     <span class="pill" id="s-pill">0 overdue</span>
+     <span class="pill" id="s-pill" role="button" tabindex="0" aria-label="Show overdue items">0 overdue</span>
      <button id="srch" class="ib" aria-label="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
      <button id="cfg" class="ib" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
      <button id="thm" aria-label="Theme">Auto</button>
     </div>
-    <div class="dt"><b id="hd-date"></b><span id="hd-time"></span><span class="pill bad" id="s-pill2" hidden></span></div>
+    <div class="dt"><b id="hd-date"></b><span id="hd-time"></span><span class="pill bad" id="s-pill2" role="button" tabindex="0" aria-label="Show overdue items" hidden></span></div>
    </div>
   </div>
   <nav id="tabs">
@@ -431,6 +432,10 @@ li.empty{background:none;padding:12px 0}
  <div class="qbox"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;color:var(--teal)"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search events, prep, duties, to-dos, names" aria-label="Search" autocomplete="off"><button type="button" data-close aria-label="Close search">×</button></div>
  <div id="q-res"><div class="qhint">Try "MDC", "Ma'am Apple", "KT", "Val" or a month like "Feb".</div></div>
 </div></div>
+<div class="ov" id="m-over"><div class="sheet">
+ <div class="tl" style="margin-bottom:4px"><h2 style="margin:0">Overdue</h2><button type="button" class="cx" data-close aria-label="Close overdue list" style="font-size:20px">×</button></div>
+ <div id="ov-list"></div>
+</div></div>
 <div class="ov" id="m-setup"><div class="sheet">
  <h2>Connect your Google Sheet</h2>
  <p class="note">Paste the Web app URL from your Apps Script deployment. It stays on this phone only. Anyone who has this link can see and change the planner, so keep it private.</p>
@@ -592,7 +597,9 @@ function row(it,o={}){
 const list=(items,o,empty)=>items.length?`<ul class="list">${items.map(i=>row(i,o)).join('')}</ul>`:`<div class="empty">${empty}</div>`;
 
 /* ---------- renders ---------- */
+function renderOver(){const od=overdue();$('ov-list').innerHTML=od.length?od.map(i=>trow(i,fmt(i.date))).join(''):'<div class="rs" style="padding:10px 0">Nothing overdue ✦</div>'}
 function renderSummary(){
+ if($('m-over').classList.contains('on'))renderOver();
  const t=today(),od=overdue().length,p=$('s-pill');
  p.textContent=od?od+' overdue':'0 overdue';p.classList.toggle('bad',od>0);$('s-pill2').textContent=od+' overdue';$('s-pill2').hidden=!od;
 }
@@ -660,7 +667,7 @@ function renderCal(){
  const mev=one.filter(e=>e.date<=mE&&(e.end||e.date)>=mS).sort((a,b)=>a.date.localeCompare(b.date));
  const cuRow=e=>{const d=parse(e.date),p=e.prep||[],dn=p.filter(x=>x.done).length;return `<div class="cu" data-e="${esc(e.id)}"><div class="db3 ${'bc-'+(ECI[e.color]!=null?e.color:'lav')}">${d.toLocaleDateString('en-PH',{month:'short'}).toUpperCase()}<b>${d.getDate()}</b></div><div><div style="font-weight:700">${esc(e.title)}</div><div class="rs">${[rangeLbl(e),evRel(e)].filter(Boolean).join(' · ')}${p.length?' · '+dn+'/'+p.length+' prep':''}</div></div></div>`};
  $('c-mev').innerHTML=`<div class="tl"><span>${mN} events</span><span class="cnt">${mev.length}</span></div>`+(mev.length?mev.map(cuRow).join(''):`<div class="rs" style="padding:6px 0">No major events in ${mN}.</div>`);
- const mtd=occ(parse(mS),parse(mE)).filter(doable),md=mtd.filter(i=>i.done).length,LIM=8,shown=mtdAll?mtd:mtd.slice(0,LIM);
+ const mtd=occ(parse(mS),parse(mE)).filter(doable).sort((a,b)=>!!a.done-!!b.done),md=mtd.filter(i=>i.done).length,LIM=8,shown=mtdAll?mtd:mtd.slice(0,LIM);
  $('c-mtd').innerHTML=`<div class="tl"><span>${mN} to-do</span><span class="cnt">${md} / ${mtd.length}</span></div>`+(mtd.length?shown.map(i=>trow({...i,sub:i.kind==='prep'?i.sub.replace(/^For (.*) \(.*\)$/,'$1 prep'):i.sub},parse(i.date).toLocaleDateString('en-PH',{month:'short',day:'numeric'}))).join('')+(mtd.length>LIM?`<button class="more" data-mtd>${mtdAll?'Show less':'Show all '+mtd.length}</button>`:''):`<div class="rs" style="padding:6px 0">Nothing due in ${mN} ✦</div>`);
  const up=S.events.filter(e=>e.date&&(!e.repeat||e.repeat==='none')&&e.date>mE&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
  $('c-up').innerHTML=up.length?`<div class="cupl">${up.map(e=>`<button class="cup" data-e="${esc(e.id)}"><i class="${'bc-'+(ECI[e.color]!=null?e.color:'lav')}"></i><span class="cud">${rangeLbl(e)||parse(e.date).toLocaleDateString('en-PH',{month:'short',day:'numeric'})}</span><span class="cut">${esc(e.title)}</span></button>`).join('')}</div>`:'<div class="rs">No upcoming events.</div>';
@@ -741,6 +748,7 @@ function runSearch(){
  box.innerHTML=out.length?`<div class="qhint">${out.length} result${out.length>1?'s':''}</div>`+out.slice(0,80).map(r=>r.h).join(''):'<div class="qhint">Nothing found.</div>';
 }
 $('srch').onclick=()=>{open('m-search');runSearch()};
+for(const id of ['s-pill','s-pill2']){const el=$(id);const go=()=>{renderOver();open('m-over')};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 $('q').addEventListener('input',runSearch);
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();open('m-search')}});
 let confirmFn=null;
