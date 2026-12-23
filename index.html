@@ -263,6 +263,22 @@ li.empty{background:none;padding:12px 0}
 .cel .dots{justify-content:flex-start;padding:0 2px}
 .cel .dots i{width:6px;height:6px}
 .d-hol{background:light-dark(#9fddbe,#4f9e7c)}
+@media(max-width:759px){.calw>div:first-child{display:contents}.calw .cside{order:2}.calw .cupw{order:3;margin-top:0}}
+.cupw{margin-top:14px;background:var(--card);border-radius:20px;padding:10px 14px}
+.cuph{font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.cupl{display:grid;grid-template-columns:1fr;column-gap:22px}
+@media(min-width:700px){.cupl{grid-template-columns:1fr 1fr}}
+.cup{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px dashed var(--line);padding:8px 0;cursor:pointer;min-width:0}
+.cup i{flex:none;width:10px;height:10px;border-radius:50%;background:currentColor!important;opacity:.75}
+.cud{flex:none;width:72px;font-size:13px;font-weight:700;color:var(--mut)}
+.cut{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx{border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:2px 6px}
+.cu .db3.bc-lav{background:light-dark(#dccfff,#4d3f8f);color:light-dark(#3b2a8a,#eee8ff)}
+.cu .db3.bc-sak{background:light-dark(#ffc9dc,#62335f);color:light-dark(#8e2453,#ffd3ec)}
+.cu .db3.bc-mnt{background:light-dark(#bfeed6,#22504f);color:light-dark(#1f5e44,#c6f3e3)}
+.cu .db3.bc-pch{background:light-dark(#ffd2b8,#653c55);color:light-dark(#8a3f12,#ffd6c6)}
+.cu .db3.bc-sky{background:light-dark(#c7e1ff,#27476f);color:light-dark(#1f5a8e,#d6e8ff)}
+.cu .db3.bc-but{background:light-dark(#ffeaa6,#45486a);color:light-dark(#6e5200,#ffe08a)}
 .cu{display:flex;gap:9px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);cursor:pointer}
 .cu:first-of-type{border-top:0}
 .cu .db3{flex:none;width:38px;text-align:center;background:var(--card);color:var(--teal);border-radius:11px;font-size:10px;font-weight:800;padding:3px 0;line-height:1.1}
@@ -290,10 +306,12 @@ li.empty{background:none;padding:12px 0}
     </div>
     <div class="grid" id="c-grid"></div>
     <div class="legend"><span><i class="d-event"></i>Major event</span><span><i class="d-sched"></i>Schedule / to-do</span><span><i class="d-prep"></i>Prep task</span><span><i class="d-duty"></i>Monthly duty</span><span><i class="d-hol"></i>Holiday</span></div>
+    <div class="cupw"><div class="cuph">Coming up</div><div id="c-up"></div></div>
    </div>
    <div class="cside">
-    <div class="tcard s"><div class="tl"><span id="c-dayh"></span></div><ul class="list" id="c-day"></ul></div>
-    <div class="tcard m" style="background:var(--cardL)"><div class="tl" style="color:var(--teal)"><span>Coming up</span></div><div id="c-up"></div></div>
+    <div class="tcard s" id="c-dayc" hidden><div class="tl"><span id="c-dayh"></span><button class="cx" id="c-dayx" aria-label="Close day">✕</button></div><ul class="list" id="c-day"></ul></div>
+    <div class="tcard p" id="c-mev"></div>
+    <div class="tcard m" id="c-mtd"></div>
    </div>
   </div>
  </section>
@@ -612,7 +630,7 @@ function renderToday(){
  ${narrow&&p.length>3?`<button class="more" id="p-more">${prepAll?'Show less':'+'+(p.length-3)+' more'}</button>`:''}
  ${evs[1]?`<div class="rs" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">After this: ${esc(evs[1].title)} · ${fmt(evs[1].date)}</div>`:''}`;
 }
-let calM=new Date(today().getFullYear(),today().getMonth(),1),sel=ymd(today());
+let calM=new Date(today().getFullYear(),today().getMonth(),1),sel=ymd(today()),dayPick=false,mtdAll=false;
 const EC=[['lav','Lavender'],['sak','Sakura'],['mnt','Mint'],['pch','Peach'],['sky','Sky'],['but','Butter']],ECI={lav:0,mnt:1,pch:2,sky:3,sak:4,but:5};
 function renderCal(){
  $('c-title').textContent=calM.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
@@ -635,11 +653,17 @@ function renderCal(){
   h+=`<div class="cwk" style="--L:${L}"><div class="cwc">${cells}</div><div class="cwb">${bars}</div></div>`;
  }
  const g=$('c-grid');g.className='cmon';g.innerHTML=h;
- const di=occ(parse(sel),parse(sel));
+ const di=occ(parse(sel),parse(sel));$('c-dayc').hidden=!dayPick;
  $('c-dayh').textContent=parse(sel).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(HOL[sel]?' · '+HOL[sel]:'');
  $('c-day').innerHTML=di.length?di.map(i=>row(i,{nodate:true})).join(''):'<li class="empty">Nothing on this day.</li>';
- const up=S.events.filter(e=>e.date&&(!e.repeat||e.repeat==='none')&&(e.end||e.date)>=T).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
- $('c-up').innerHTML=up.length?up.map(e=>{const d=parse(e.date),p=e.prep||[],dn=p.filter(x=>x.done).length;return `<div class="cu" data-e="${esc(e.id)}"><div class="db3">${d.toLocaleDateString('en-PH',{month:'short'}).toUpperCase()}<b>${d.getDate()}</b></div><div><div style="font-weight:700">${esc(e.title)}</div><div class="rs">${[rangeLbl(e),evRel(e)].filter(Boolean).join(' · ')}${p.length?' · '+dn+'/'+p.length+' prep':''}</div></div></div>`}).join(''):'<div class="rs">No upcoming events.</div>';
+ const mS=ymd(calM),mE=ymd(new Date(calM.getFullYear(),calM.getMonth()+1,0)),mN=calM.toLocaleDateString('en-PH',{month:'long'});
+ const mev=one.filter(e=>e.date<=mE&&(e.end||e.date)>=mS).sort((a,b)=>a.date.localeCompare(b.date));
+ const cuRow=e=>{const d=parse(e.date),p=e.prep||[],dn=p.filter(x=>x.done).length;return `<div class="cu" data-e="${esc(e.id)}"><div class="db3 ${'bc-'+(ECI[e.color]!=null?e.color:'lav')}">${d.toLocaleDateString('en-PH',{month:'short'}).toUpperCase()}<b>${d.getDate()}</b></div><div><div style="font-weight:700">${esc(e.title)}</div><div class="rs">${[rangeLbl(e),evRel(e)].filter(Boolean).join(' · ')}${p.length?' · '+dn+'/'+p.length+' prep':''}</div></div></div>`};
+ $('c-mev').innerHTML=`<div class="tl"><span>${mN} events</span><span class="cnt">${mev.length}</span></div>`+(mev.length?mev.map(cuRow).join(''):`<div class="rs" style="padding:6px 0">No major events in ${mN}.</div>`);
+ const mtd=occ(parse(mS),parse(mE)).filter(doable),md=mtd.filter(i=>i.done).length,LIM=8,shown=mtdAll?mtd:mtd.slice(0,LIM);
+ $('c-mtd').innerHTML=`<div class="tl"><span>${mN} to-do</span><span class="cnt">${md} / ${mtd.length}</span></div>`+(mtd.length?shown.map(i=>trow({...i,sub:i.kind==='prep'?i.sub.replace(/^For (.*) \(.*\)$/,'$1 prep'):i.sub},parse(i.date).toLocaleDateString('en-PH',{month:'short',day:'numeric'}))).join('')+(mtd.length>LIM?`<button class="more" data-mtd>${mtdAll?'Show less':'Show all '+mtd.length}</button>`:''):`<div class="rs" style="padding:6px 0">Nothing due in ${mN} ✦</div>`);
+ const up=S.events.filter(e=>e.date&&(!e.repeat||e.repeat==='none')&&e.date>mE&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+ $('c-up').innerHTML=up.length?`<div class="cupl">${up.map(e=>`<button class="cup" data-e="${esc(e.id)}"><i class="${'bc-'+(ECI[e.color]!=null?e.color:'lav')}"></i><span class="cud">${rangeLbl(e)||parse(e.date).toLocaleDateString('en-PH',{month:'short',day:'numeric'})}</span><span class="cut">${esc(e.title)}</span></button>`).join('')}</div>`:'<div class="rs">No upcoming events.</div>';
 }
 const evOpen=new Set();let evTab='up';
 function evCard(e,n){
@@ -781,7 +805,9 @@ document.addEventListener('click',ev=>{
  const u=el.closest('[data-u]');if(u){const x=S.duties.find(y=>y.id===u.dataset.u);if(x)openDuty(x);return}
  const k=el.closest('[data-k]');if(k){const x=S.tasks.find(y=>y.id===k.dataset.k);if(x)openTask(x);return}
  const a=el.closest('[data-add]');if(a){const w=a.dataset.add;if(w==='event')openEvent(null,location.hash==='#calendar'?sel:'');else if(w==='duty')openDuty();else openTask();return}
- const d=el.closest('[data-d]');if(d){sel=d.dataset.d;const p=parse(sel);if(p.getMonth()!==calM.getMonth())calM=new Date(p.getFullYear(),p.getMonth(),1);renderCal();return}
+ if(el.closest('#c-dayx')){dayPick=false;renderCal();return}
+ if(el.closest('[data-mtd]')){mtdAll=!mtdAll;renderCal();return}
+ const d=el.closest('[data-d]');if(d){sel=d.dataset.d;dayPick=true;const p=parse(sel);if(p.getMonth()!==calM.getMonth())calM=new Date(p.getFullYear(),p.getMonth(),1);renderCal();return}
  const f=el.closest('[data-f]');if(f){filt=f.dataset.f;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b===f));renderTodo()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
